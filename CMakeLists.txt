@@ -100,6 +100,11 @@ endif()
 #	by default this is zero
 set(TLSH_DISTANCE_PARAMETERS 0)
 
+option(TLSH_PEARSON_TABLE_DOUBLE "Use a double-step Pearson lookup table in fast_b_mapping" OFF)
+if(TLSH_PEARSON_TABLE_DOUBLE)
+  add_definitions(-DTLSH_PEARSON_TABLE_DOUBLE)
+endif()
+
 # write a file with the VERSION information
 file(REMOVE VERSION)
 file(WRITE VERSION 

@@ -102,7 +102,7 @@ void TlshImpl::reset()
 ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Pearson's sample random table
-static unsigned char v_table[256] = {
+static const unsigned char v_table[256] = {
     1, 87, 49, 12, 176, 178, 102, 166, 121, 193, 6, 84, 249, 230, 44, 163,
     14, 197, 213, 181, 161, 85, 218, 80, 64, 239, 24, 226, 236, 142, 38, 200,
     110, 177, 104, 103, 141, 253, 255, 50, 77, 101, 81, 18, 45, 96, 31, 222,
@@ -121,7 +121,11 @@ static unsigned char v_table[256] = {
     51, 65, 28, 144, 254, 221, 93, 189, 194, 139, 112, 43, 71, 109, 184, 209
 };
 
-static unsigned char v_table48[256] = {
+#ifdef TLSH_PEARSON_TABLE_DOUBLE
+#include "pearson_table_double.h"
+#endif
+
+static const unsigned char v_table48[256] = {
 	1, 39, 1, 12, 32, 34, 6, 22, 25, 1, 6, 36, 48, 38, 44, 19,
 	14, 5, 21, 37, 17, 37, 26, 32, 16, 47, 24, 34, 44, 46, 38, 8,
 	14, 33, 8, 7, 45, 48, 48, 2, 29, 5, 33, 18, 45, 0, 31, 30,
@@ -164,9 +168,17 @@ unsigned char faster_b_mapping(unsigned char mod_salt, unsigned char i, unsigned
 */
 
 #if defined BUCKETS_48
+#ifdef TLSH_PEARSON_TABLE_DOUBLE
+#define fast_b_mapping(ms,i,j,k) (v_table48[ v_table_double[((unsigned int)(j) << 8) | (unsigned char)((ms) ^ (i))] ^ (k) ])
+#else
 #define fast_b_mapping(ms,i,j,k) (v_table48[ v_table[ v_table[ms^i] ^ j] ^ k ])
+#endif
+#else
+#ifdef TLSH_PEARSON_TABLE_DOUBLE
+#define fast_b_mapping(ms,i,j,k) (v_table  [ v_table_double[((unsigned int)(j) << 8) | (unsigned char)((ms) ^ (i))] ^ (k) ])
 #else
 #define fast_b_mapping(ms,i,j,k) (v_table  [ v_table[ v_table[ms^i] ^ j] ^ k ])
+#endif
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////////////////
